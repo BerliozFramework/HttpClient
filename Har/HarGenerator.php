@@ -170,11 +170,20 @@ class HarGenerator
      */
     protected function getRequest(RequestInterface $request, array $cookies): Har\Request
     {
-        if ($request->getBody()->getSize() > 0) {
+        $body = $request->getBody();
+        $bodySize = $body->getSize();
+
+        // Without a known size, the body is read only if it can be read again afterwards
+        if ($bodySize > 0 || (null === $bodySize && $body->isReadable() && $body->isSeekable())) {
+            $text = (string)$body;
+            $bodySize ??= strlen($text);
+        }
+
+        if ($bodySize > 0) {
             $postData = new Har\PostData(
                 mimeType: $request->getHeader('Content-Type')[0] ?? 'text/plain',
                 params: [],
-                text: (string)$request->getBody(),
+                text: $text,
             );
         }
 
@@ -209,7 +218,7 @@ class HarGenerator
             ),
             postData: $postData ?? null,
             headersSize: -1,
-            bodySize: $request->getBody()->getSize(),
+            bodySize: $bodySize ?? -1,
         );
     }
 
@@ -248,19 +257,22 @@ class HarGenerator
         );
 
         // Recopy stream content into memory, and leave the body where it was
+        // Without a known size, the body is read only if it can be read again afterwards
         $stream = $response->getBody();
-        if ($stream->isReadable() && $stream->getSize() > 0) {
+        $bodySize = $stream->getSize();
+        if ($stream->isReadable() && ($bodySize > 0 || (null === $bodySize && $stream->isSeekable()))) {
             $tmp = fopen('php://memory', 'w+');
             $position = $stream->tell();
             $stream->seek(0);
             while (!$stream->eof()) {
                 fwrite($tmp, $stream->read(8192));
             }
+            $bodySize ??= ftell($tmp);
             $stream->seek($position);
         }
 
         $content = new Har\Content(
-            size: $response->getBody()->getSize(),
+            size: $bodySize ?? 0,
             compression: null,
             mimeType: $response->getHeader('Content-Type')[0] ?? 'text/plain',
             text: $tmp ?? null,
@@ -275,7 +287,7 @@ class HarGenerator
             content: $content,
             redirectURL: $response->getHeader('Location')[0] ?? '',
             headersSize: -1,
-            bodySize: $response->getBody()->getSize(),
+            bodySize: $bodySize ?? -1,
         );
     }
 

@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on a redirect that keeps the body. A body that cannot be read completely is refused with a `RequestException`
   before anything is sent. Used directly, `CurlAdapter` no longer drops this body and `StreamAdapter` no longer
   fails after having written the headers
+- The HAR export no longer fails when a request or response body has no known size: the body is exported with its
+  real size when it can be read again afterwards, otherwise it is left out with a `bodySize` of `-1`
 
 ## [3.4.0] - 2026-11-24
 
