@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sendRequest()` now honors the client's `retry` and `retryTime` settings unless the request overrides them,
   preventing a failed request from being sent again when retries are disabled.
 - `StreamAdapter` now reports connection, send, wait, receive and total durations in milliseconds for successful requests.
+- Adapter response bodies are ready to read with `getContents()`, including after gzip or deflate decoding.
+  cURL response headers, serialized history bodies and HAR request text are still read in full.
+- `Client::constructRequest()` rewinds bodies created from strings so `getContents()` can read them immediately.
+- A HAR export leaves response bodies at their position, and `StreamAdapter` leaves the body of a sent request at
+  its position, so `getContents()` still reads them afterwards.
 
 ## [3.4.0] - 2026-11-24
 

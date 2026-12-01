@@ -41,9 +41,9 @@ class HistoryEntry
         return [
             'cookies' => $this->cookies,
             'request' => $this->request->withBody(new Stream()),
-            'request_body' => $this->request->getBody()->getContents(),
+            'request_body' => (string)$this->request->getBody(),
             'response' => $this->response?->withBody(new Stream()),
-            'response_body' => $this->response?->getBody()->getContents(),
+            'response_body' => null === $this->response ? null : (string)$this->response->getBody(),
             'timings' => $this->timings,
         ];
     }

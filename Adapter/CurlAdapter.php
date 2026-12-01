@@ -235,6 +235,7 @@ class CurlAdapter extends AbstractAdapter implements OriginCredentialsAwareInter
         // Response
         $protocolVersion = $reasonPhrase = null;
         $bodyStream->seek(0);
+        $headersStream->rewind();
         $headers = $this->parseHeaders(
             $headersStream->getContents(),
             protocolVersion: $protocolVersion,

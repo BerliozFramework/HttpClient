@@ -130,6 +130,9 @@ class HarHandler
             headers: $this->getHeaders($response),
             reasonPhrase: $response->getStatusText(),
         );
+        if (is_resource($body) && $httpResponse->getBody()->isSeekable()) {
+            $httpResponse->getBody()->rewind();
+        }
 
         // Cookies from HAR entry
         // Do not use the header defined in entry, because can be anonymized!

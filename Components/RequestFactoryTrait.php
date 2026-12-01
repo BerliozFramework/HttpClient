@@ -79,6 +79,7 @@ trait RequestFactoryTrait
             if (!($body instanceof StreamInterface)) {
                 $stream = new Stream();
                 $stream->write($body);
+                $stream->rewind();
             }
 
             $request = $request->withBody($stream);

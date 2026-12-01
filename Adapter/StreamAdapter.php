@@ -338,6 +338,7 @@ class StreamAdapter extends AbstractAdapter
         // Write body per packets 8K by 8K
         $stream = $request->getBody();
         if ($stream->isReadable()) {
+            $position = $stream->tell();
             $stream->seek(0);
 
             while (!$stream->eof()) {
@@ -347,6 +348,9 @@ class StreamAdapter extends AbstractAdapter
                     throw new NetworkException('Unable to write request body', $request);
                 }
             }
+
+            // Leave the body where it was, as CurlAdapter does
+            $stream->seek($position);
         }
     }
 

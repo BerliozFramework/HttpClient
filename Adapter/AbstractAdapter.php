@@ -84,6 +84,7 @@ abstract class AbstractAdapter implements AdapterInterface
         $stream = $content instanceof StreamInterface ? $content : new Stream(is_resource($content) ? $content : null);
         if (is_string($content) && !empty($content)) {
             $stream->write($content);
+            $stream->rewind();
         }
 
         if (!empty($contentEncodingHeader)) {
@@ -99,6 +100,7 @@ abstract class AbstractAdapter implements AdapterInterface
                 );
                 $fpTo = fopen('php://temp', 'r+');
                 stream_copy_to_stream($fpFrom, $fpTo);
+                rewind($fpTo);
 
                 return new Stream($fpTo);
             }
