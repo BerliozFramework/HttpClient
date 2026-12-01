@@ -297,9 +297,10 @@ class CurlAdapter extends AbstractAdapter implements OriginCredentialsAwareInter
 
         $options[CURLOPT_FOLLOWLOCATION] = false;
 
-        if ($request->getBody()->getSize() > 0) {
+        // Do not rely on the size, unknown for a non-seekable body
+        if ('' !== ($body = (string)$request->getBody())) {
             $options[CURLOPT_POST] = true;
-            $options[CURLOPT_POSTFIELDS] = (string)$request->getBody();
+            $options[CURLOPT_POSTFIELDS] = $body;
         }
 
         // Proxy, resolved here: libcurl must not read the environment by itself.
