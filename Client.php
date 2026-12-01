@@ -387,7 +387,6 @@ class Client implements ClientInterface, LoggerAwareInterface
             if (!in_array(
                 $response->getStatusCode(),
                 [
-                    Response::HTTP_STATUS_CREATED,
                     Response::HTTP_STATUS_MOVED_PERMANENTLY,
                     Response::HTTP_STATUS_MOVED_TEMPORARILY,
                     Response::HTTP_STATUS_SEE_OTHER,

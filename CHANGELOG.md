@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   includes the DNS and connect phases.
 - HAR exports keep the `send`, `wait` and `receive` timings non-negative, as required by HAR 1.2: an unavailable
   timing (`-1`) is exported as `0`.
+- The client no longer follows `Location` on `201 Created`. It returns the original response.
+  To retrieve the created resource, request its `Location` explicitly.
 
 ## [3.4.0] - 2026-11-24
 
