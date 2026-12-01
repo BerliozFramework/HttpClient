@@ -33,19 +33,16 @@ class HttpException extends HttpClientException
      * @param RequestInterface $request
      * @param null|ResponseInterface $response
      * @param null|Throwable $previous
+     * @param int $code Transport error code when no response is available
      */
     public function __construct(
         string $message,
         private readonly RequestInterface $request,
         ?ResponseInterface $response = null,
-        ?Throwable $previous = null
+        ?Throwable $previous = null,
+        int $code = 0,
     ) {
-        $code = 0;
-        if ($response) {
-            $code = $response->getStatusCode();
-        }
-
-        parent::__construct($message, $code, $previous);
+        parent::__construct($message, $response?->getStatusCode() ?? $code, $previous);
         $this->response = $response;
     }
 

@@ -158,6 +158,7 @@ class CurlAdapter extends AbstractAdapter implements OriginCredentialsAwareInter
      */
     public function sendRequest(RequestInterface $request, ?HttpContext $context = null): ResponseInterface
     {
+        $this->timings = null;
         $headersStream = new MemoryStream();
         $bodyStream = new MemoryStream();
 
@@ -180,9 +181,30 @@ class CurlAdapter extends AbstractAdapter implements OriginCredentialsAwareInter
         // Execute CURL request
         $dateTime = new DateTimeImmutable();
         curl_exec($ch);
+        $error = curl_errno($ch);
+
+        $dns = curl_getinfo($ch, CURLINFO_NAMELOOKUP_TIME_T);
+        $connect = curl_getinfo($ch, CURLINFO_CONNECT_TIME_T);
+        $tls = curl_getinfo($ch, CURLINFO_APPCONNECT_TIME_T);
+        $ready = curl_getinfo($ch, CURLINFO_PRETRANSFER_TIME_T);
+        $firstByte = curl_getinfo($ch, CURLINFO_STARTTRANSFER_TIME_T);
+        $total = curl_getinfo($ch, CURLINFO_TOTAL_TIME_T);
+
+        // A zero milestone means cURL has no measurement for that phase.
+        $this->timings = new Timings(
+            dateTime: $dateTime,
+            send: $ready ? ($ready - max($tls, $connect)) / 1000 : -1,
+            wait: $firstByte ? ($firstByte - $ready) / 1000 : -1,
+            receive: $firstByte ? ($total - $firstByte) / 1000 : -1,
+            total: $total / 1000,
+            blocked: -1,
+            dns: $dns ? $dns / 1000 : null,
+            connect: $connect ? ($connect - $dns) / 1000 : null,
+            ssl: $tls ? ($tls - $connect) / 1000 : null,
+        );
 
         // CURL error?
-        switch (curl_errno($ch)) {
+        switch ($error) {
             case CURLE_OK:
                 break;
             case CURLE_URL_MALFORMAT:
@@ -195,7 +217,8 @@ class CurlAdapter extends AbstractAdapter implements OriginCredentialsAwareInter
                         curl_error($ch),
                         $request->getUri()
                     ),
-                    $request
+                    $request,
+                    code: $error,
                 );
             default:
                 throw new NetworkException(
@@ -204,27 +227,10 @@ class CurlAdapter extends AbstractAdapter implements OriginCredentialsAwareInter
                         curl_error($ch),
                         $request->getUri()
                     ),
-                    $request
+                    $request,
+                    code: $error,
                 );
         }
-
-        // Timings
-        $this->timings = new Timings(
-            dateTime: $dateTime,
-            send: (float)((curl_getinfo($ch, CURLINFO_PRETRANSFER_TIME_T)
-                    - curl_getinfo($ch, CURLINFO_APPCONNECT_TIME_T)) / 1000),
-            wait: (float)((curl_getinfo($ch, CURLINFO_STARTTRANSFER_TIME_T)
-                    - curl_getinfo($ch, CURLINFO_PRETRANSFER_TIME_T)) / 1000),
-            receive: (float)((curl_getinfo($ch, CURLINFO_TOTAL_TIME_T)
-                    - curl_getinfo($ch, CURLINFO_STARTTRANSFER_TIME_T)) / 1000),
-            total: (float)(curl_getinfo($ch, CURLINFO_TOTAL_TIME_T) / 1000),
-            blocked: -1,
-            dns: (float)(curl_getinfo($ch, CURLINFO_NAMELOOKUP_TIME_T) / 1000),
-            connect: (float)((curl_getinfo($ch, CURLINFO_CONNECT_TIME_T)
-                    - curl_getinfo($ch, CURLINFO_NAMELOOKUP_TIME_T)) / 1000),
-            ssl: (float)((curl_getinfo($ch, CURLINFO_APPCONNECT_TIME_T)
-                    - curl_getinfo($ch, CURLINFO_CONNECT_TIME_T)) / 1000),
-        );
 
         // Response
         $protocolVersion = $reasonPhrase = null;

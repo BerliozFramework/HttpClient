@@ -145,13 +145,14 @@ class HarGenerator
             request: $request,
             response: $response ?? null,
             cache: [],
+            // HAR 1.2 requires non-negative send, wait and receive timings: unavailable ones (-1) are exported as 0.
             timings: new Har\Timings(
                 blocked: $entry->getTimings()?->getBlocked() ?? null,
                 dns: $entry->getTimings()?->getDns() ?? null,
                 connect: $entry->getTimings()?->getConnect() ?? null,
-                send: $entry->getTimings()?->getSend() ?? 0,
-                wait: $entry->getTimings()?->getWait() ?? 0,
-                receive: $entry->getTimings()?->getReceive() ?? 0,
+                send: max(0, $entry->getTimings()?->getSend() ?? 0),
+                wait: max(0, $entry->getTimings()?->getWait() ?? 0),
+                receive: max(0, $entry->getTimings()?->getReceive() ?? 0),
                 ssl: $entry->getTimings()?->getSsl() ?? null,
             ),
             serverIPAddress: null,

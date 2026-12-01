@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `CurlAdapter::getTimings()` reports the current transfer’s measurements after a cURL error.
+  Unmeasured optional phases are `null`; unavailable send, wait and receive times are `-1`.
+  The exception’s `getCode()` returns the numeric cURL error.
+- `CurlAdapter` timings of plain HTTP requests: `ssl` is `null` instead of a negative value, and `send` no longer
+  includes the DNS and connect phases.
+- HAR exports keep the `send`, `wait` and `receive` timings non-negative, as required by HAR 1.2: an unavailable
+  timing (`-1`) is exported as `0`.
+
 ## [3.4.0] - 2026-11-24
 
 ### Added

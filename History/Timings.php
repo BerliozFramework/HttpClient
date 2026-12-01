@@ -34,6 +34,9 @@ class Timings
      * - receive
      * All timings in milliseconds.
      *
+     * A timing of -1 is not available, for example a phase not reached by a failed request.
+     * The blocked, dns, connect and ssl timings are null when they are not measured.
+     *
      * @param DateTimeImmutable $dateTime
      * @param float $send
      * @param float $wait
