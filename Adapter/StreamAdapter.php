@@ -47,13 +47,13 @@ class StreamAdapter extends AbstractAdapter
 
     public function sendRequest(RequestInterface $request, ?HttpContext $context = null): ResponseInterface
     {
+        $this->timings = null;
         $dateTime = new DateTimeImmutable();
         $startedAt = hrtime(true);
 
-        $proxy = Proxy::resolve($context, $request);
-        $fp = $this->createSocketClient($request, $context);
-
         try {
+            $proxy = Proxy::resolve($context, $request);
+            $fp = $this->createSocketClient($request, $context);
             $connectedAt = hrtime(true);
 
             // Write request (absolute-form through a proxy, except inside a tunnel)
@@ -62,21 +62,22 @@ class StreamAdapter extends AbstractAdapter
             $sentAt = hrtime(true);
 
             $response = $this->readResponse($fp, $request->getMethod(), $headersReadAt, $request);
-            $finishedAt = hrtime(true);
-
-            $this->timings = new Timings(
-                dateTime: $dateTime,
-                connect: ($connectedAt - $startedAt) / 1_000_000,
-                send: ($sentAt - $connectedAt) / 1_000_000,
-                wait: ($headersReadAt - $sentAt) / 1_000_000,
-                receive: ($finishedAt - $headersReadAt) / 1_000_000,
-                total: ($finishedAt - $startedAt) / 1_000_000,
-            );
 
             return $response;
         } finally {
-            // Close socket
-            is_resource($fp) && fclose($fp);
+            $finishedAt = hrtime(true);
+            if (isset($fp) && is_resource($fp)) {
+                fclose($fp);
+            }
+
+            $this->timings = new Timings(
+                dateTime: $dateTime,
+                connect: isset($connectedAt) ? ($connectedAt - $startedAt) / 1_000_000 : null,
+                send: isset($sentAt) ? ($sentAt - $connectedAt) / 1_000_000 : -1,
+                wait: isset($headersReadAt) ? ($headersReadAt - $sentAt) / 1_000_000 : -1,
+                receive: isset($response) ? ($finishedAt - $headersReadAt) / 1_000_000 : -1,
+                total: ($finishedAt - $startedAt) / 1_000_000,
+            );
         }
     }
 
