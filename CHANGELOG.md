@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   timing (`-1`) is exported as `0`.
 - The client no longer follows `Location` on `201 Created`. It returns the original response.
   To retrieve the created resource, request its `Location` explicitly.
+- `sendRequest()` now honors the client's `retry` and `retryTime` settings unless the request overrides them,
+  preventing a failed request from being sent again when retries are disabled.
 
 ## [3.4.0] - 2026-11-24
 

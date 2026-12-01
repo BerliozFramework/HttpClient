@@ -84,6 +84,8 @@ class Options
                 sleepTime: $initial?->sleepTime ?? 0,
                 logFile: $initial?->logFile,
                 exceptions: $initial?->exceptions ?? true,
+                retry: $initial?->retry ?? 3,
+                retryTime: $initial?->retryTime ?? 1000,
                 cookies: $initial?->cookies,
                 history: $initial?->history ?? INF,
                 callback: $initial?->callback,
