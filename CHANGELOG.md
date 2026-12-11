@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file. This projec
 to [Semantic Versioning] (http://semver.org/). For change log format,
 use [Keep a Changelog] (http://keepachangelog.com/).
 
+## [Unreleased]
+
+### Removed
+
+- Default header `Accept-Charset` (deprecated by RFC 9110, rejected by some WAF)
+
 ## [1.4.0] - 2026-03-12
 
 ### Added
